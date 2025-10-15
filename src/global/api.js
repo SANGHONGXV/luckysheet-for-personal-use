@@ -6110,6 +6110,7 @@ export function setDataVerification (optionItem, options = {}) {
     let {
         type,
         type2 = null,
+        regex = '',
         value1 = '',
         value2 = '',
         remote = false,
@@ -6268,6 +6269,7 @@ export function setDataVerification (optionItem, options = {}) {
     let item = {
         type: type,
         type2: type2,
+        regex: regex,
         value1: value1,
         value2: value2,
         checked: checked,
