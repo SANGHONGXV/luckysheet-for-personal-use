@@ -6384,6 +6384,89 @@ export function deleteDataVerification (options = {}) {
     }
 }
 
+/**
+ * 检查整个数据表的数据验证情况
+ * @param {Object} options 可选参数
+ * @param {Number} options.order 工作表下标；默认值为当前工作表下标
+ * @param {Boolean} options.returnFirstFailure 是否只返回第一个验证失败的单元格；默认为true
+ * @returns {Object} 包含验证结果的对象
+ * @property {Boolean} isValid 是否所有单元格数据验证都通过；true表示通过，false表示有失败
+ * @property {Array} failures 包含所有验证失败单元格的信息数组
+ * @property {Object} firstFailure 第一个验证失败的单元格信息（如果returnFirstFailure为true）
+ */
+export function checkDataVerification (options = {}) {
+    let {
+        order = getSheetIndex(Store.currentSheetIndex),
+        returnFirstFailure = true
+    } = { ...options }
+
+    let file = Store.luckysheetfile[order]
+
+    if (file == null) {
+        return tooltip.info("顺序参数无效。", "")
+    }
+
+    // 获取工作表数据和数据验证规则
+    let data = file.celldata || []
+    let dataVerification = file.dataVerification || {}
+
+    // 存储验证失败的单元格信息
+    let failures = []
+
+    // 直接遍历所有数据验证规则
+    for (let ruleKey in dataVerification) {
+        let rule = dataVerification[ruleKey]
+
+        // 解析规则键，获取行号和列号
+        let [r, c] = ruleKey.split('_').map(Number)
+
+        // 获取单元格值
+        let row = data.find(item => item['r'] == r && item['c'] == c)
+
+        console.log(row)
+
+
+        let cell = row ? row['v'] : null
+        let cellValue = cell ? cell.v : null
+
+        // 调用validateCellData方法进行验证
+
+        if (cellValue) {
+            let isCellValid = dataVerificationCtrl.validateCellData(cellValue, rule)
+
+            if (!isCellValid) {
+                // 收集验证失败的单元格信息
+                let failureInfo = {
+                    row: r,
+                    column: c,
+                    value: cellValue,
+                    rule: rule
+                }
+
+                failures.push(failureInfo)
+
+                // 如果设置了只返回第一个失败的单元格，则直接返回
+                if (returnFirstFailure) {
+                    return {
+                        isValid: false,
+                        failures: failures,
+                        firstFailure: failureInfo
+                    }
+                }
+            }
+        }
+
+
+    }
+
+    // 返回验证结果
+    return {
+        isValid: failures.length === 0,
+        failures: failures,
+        firstFailure: failures.length > 0 ? failures[0] : null
+    }
+}
+
 
 /**
  * 在指定的工作表中指定单元格位置插入图片

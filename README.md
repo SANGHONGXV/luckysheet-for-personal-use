@@ -1,4 +1,4 @@
-# Luckysheet基础上加自定义数据验证
+# 基于Luckysheet添加加自定义数据验证
 
 [关于加入自定义正则校验说明](/docs/zh/guide/关于加入自定义正则校验说明.md)
 
@@ -16,6 +16,20 @@
             "hintText": "请输入15位或18位身份证号"
         }
 
+```
+
+# 检查当前工作表数据验证是否全部通过用于（表单提交前进行数据验证）
+[checkDataVerification说明](/docs/zh/guide/checkDataVerification.md)
+
+```javascript
+// 检查当前活动工作表中所有设置了数据验证规则的单元格
+let result = luckysheet.checkDataVerification();
+
+if (result.isValid) {
+    console.log('所有单元格验证通过');
+} else {
+    console.log('第一个失败的单元格:', result.firstFailure);
+}
 ```
 
 
